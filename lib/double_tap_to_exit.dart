@@ -1,7 +1,7 @@
 library double_tap_to_exit;
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 class DoubleTapToExit extends StatefulWidget {
   const DoubleTapToExit({
@@ -20,12 +20,15 @@ class DoubleTapToExit extends StatefulWidget {
 class _DoubleTapToExitState extends State<DoubleTapToExit> {
   DateTime? _lastBackPressTime;
 
-  Future<bool> _shouldExit() async {
+  bool _shouldExit() {
     final now = DateTime.now();
-    if (_lastBackPressTime == null || now.difference(_lastBackPressTime!) > const Duration(seconds: 2)) {
+    final lastBackPressTime = _lastBackPressTime;
+    if (lastBackPressTime == null ||
+        now.difference(lastBackPressTime) > const Duration(seconds: 2)) {
       _lastBackPressTime = now;
       ScaffoldMessenger.of(context).showSnackBar(
-        widget.snackBar ?? const SnackBar(content: Text('Tap again to exit!')),
+        widget.snackBar ??
+            const SnackBar(content: Text('Tap again to exit!')),
       );
       return false;
     }
@@ -34,14 +37,11 @@ class _DoubleTapToExitState extends State<DoubleTapToExit> {
 
   @override
   Widget build(BuildContext context) {
-    return PopScope(
+    return PopScope<Object?>(
       canPop: false,
-      onPopInvokedWithResult: (bool didPop, Object? result) async {
-        if (!didPop) {
-          final shouldExit = await _shouldExit();
-          if (shouldExit) {
-            SystemNavigator.pop();
-          }
+      onPopInvokedWithResult: (bool didPop, Object? result) {
+        if (!didPop && _shouldExit()) {
+          SystemNavigator.pop();
         }
       },
       child: widget.child,

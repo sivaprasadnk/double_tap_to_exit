@@ -1,6 +1,7 @@
 ## 1.0.3
 
-* Updating SDK.
+* Migrate Material widgets to the standalone `material_ui` package for Flutter 3.50+.
+* Update the example to use Material 3 and the decoupled Material UI package.
 
 ## 1.0.2
 
